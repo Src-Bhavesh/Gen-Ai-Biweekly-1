@@ -9,7 +9,7 @@ from index import collection
 RULES = {
     "inspect": r"prior to arming|inspect|before arming|before .*motor|where.*led",
     "solid green": r"green|3d fix|ready for take|gps lock|takeoff readiness",
-    "magnetometer": r"red\b|imu|magnetometer|compass|steel|lockout|interference|troubleshoot|calibration fault",
+    "magnetometer": r"\bred\b|\bimu|err_imu|magnetometer|compass|steel|lockout|interference|troubleshoot|calibration fault",
     "smart batteries": r"capacity|configuration|mah|lipo|battery (type|spec|setup|system|pack|chemistry)|how many batter|what (kind|type).*batter|monitor|what batteries",
     "stage 1": r"stage ?1|low (?:battery|voltage)|warning|telemetry alert|amber alert",
     "stage 2": r"stage ?2|\brth\b|return[ -](?:to[ -])?home",
@@ -17,7 +17,7 @@ RULES = {
     "wind": r"wind|gust|operating condition|environmental|knots|weather|abort",
 }
 UNSUPPORTED = re.compile(
-    r"temperature|altitude|humidity|rain|waterproof|snow|endurance|range|runtime|"
+    r"sensor model|temperature|altitude|humidity|rain|waterproof|snow|endurance|range|runtime|"
     r"how long|flight time|duration|weight|mass|price|cost|warranty|dimensions?|"
     r"charging|charger|recharge|battery life|lifespan|cycle count|part number|"
     r"blue|white|purple|firmware|payload|torque|rpm|manufacturer|serial number|"
@@ -48,15 +48,15 @@ def answer(question: str) -> dict:
     """Returns {"answer": <str>, "sources": [<page_or_chunk_id>, ...]}"""
     missing = {"answer": "[not found]", "sources": []}
     q = " ".join(question.lower().split())
-    if not q or UNSUPPORTED.search(q):
+    if not q:
         return missing
     labels = concepts(q)
-    if not labels:
-        return missing
 
     # Retrieve independently for multi-part questions so one topic cannot crowd out another.
-    queries = [q + " " + label for label in sorted(labels)]
+    queries = [q + " " + label for label in sorted(labels)] or [q]
     result = collection().query(query_texts=queries, n_results=3, where={"technical": True})
+    if not labels or UNSUPPORTED.search(q):
+        return missing
     found = {}
     for docs, metas in zip(result["documents"], result["metadatas"]):
         for doc, meta in zip(docs, metas):
