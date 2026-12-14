@@ -82,11 +82,13 @@ $('search').onsubmit=async event=>{
  for(const id of ['refs','quotes','output'])$(id).replaceChildren()
  try{
  const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:$('q').value,local:$('local').checked})})
+ if(r.status===503){$('heading').textContent='Gemini unavailable';$('output').textContent='Check the API key, quota and connection. No local answer was substituted.';return}
  if(!r.ok)throw Error()
  const data=await r.json()
  $('heading').textContent='Answer · '+data.engine;$('output').textContent=data.answer
  for(const page of data.sources)$('refs').append(link(page,'Page '+page+' ↗'))
- $('details').hidden=!data.evidence.length
+ $('details').hidden=false
+ $('quotes').append(el('p',Object.keys(data.trace.chunks).length+' ChromaDB chunks retrieved'+(data.trace.model?' · '+data.trace.model+' · '+data.trace.tokens+' tokens':'')))
  for(const item of data.evidence){const quote=el('blockquote','');quote.append(el('small',item.chunk+' · '+item.title),el('div',item.text));$('quotes').append(quote)}
  }catch{$('heading').textContent='Connection error';$('output').textContent='Check that the local server is running and try again.'}
  finally{busy=false;$('submit').disabled=false;$('clear').hidden=false}

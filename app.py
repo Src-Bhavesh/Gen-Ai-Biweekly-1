@@ -7,9 +7,11 @@ from urllib.request import urlopen
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import gemini
-from assessment import CASES
-from assistant import ask
+from assistant import ask, ModelUnavailable
 from index import PDF, ROOT, collection
+
+
+QUESTIONS = json.loads((ROOT / "questions.json").read_text())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -38,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/manual.pdf":
             self.send(PDF.read_bytes(), "application/pdf")
         elif self.path == "/info":
-            self.send(dict(questions=[c[0] for c in CASES], count=collection().count(),
+            self.send(dict(questions=QUESTIONS, count=collection().count(),
                            mode=gemini.mode()))
         else:
             self.send_error(404)
@@ -60,6 +62,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(400)
         try:
             self.send(ask(query, engine="off" if data.get("local") else None))
+        except ModelUnavailable:
+            self.send_error(503, "Gemini unavailable")
         except Exception:
             self.send_error(500, "Retrieval failed")
 
@@ -69,7 +73,7 @@ if __name__ == "__main__":
     if "--open" in sys.argv:
         try:
             with urlopen(f"http://127.0.0.1:{port}/info", timeout=2) as existing:
-                if json.load(existing)["questions"] == [c[0] for c in CASES]:
+                if json.load(existing)["questions"] == QUESTIONS:
                     webbrowser.open(f"http://127.0.0.1:{port}")
                     sys.exit(0)
         except (OSError, ValueError, KeyError, TypeError):

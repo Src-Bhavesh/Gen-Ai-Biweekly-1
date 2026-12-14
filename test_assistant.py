@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from assessment import CASES
-from assistant import answer, ask
+from assistant import answer, ask, ModelUnavailable
 import gemini
 import os
 from index import collection
@@ -69,9 +69,8 @@ class GroundingTests(unittest.TestCase):
 
     def test_unavailable_model(self):
         with patch("gemini.generate", side_effect=TimeoutError):
-            result = ask("What does solid green mean?", engine="grounded")
-        self.assertEqual(result["engine"], "Local fallback")
-        self.assertEqual(result["sources"], [12])
+            with self.assertRaises(ModelUnavailable):
+                ask("What does solid green mean?", engine="grounded")
 
 
 if __name__ == "__main__":

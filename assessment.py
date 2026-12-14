@@ -1,20 +1,17 @@
 """Run the five assessment questions and create a local execution report."""
+import json
 from html import escape
 from pathlib import Path
 
 from assistant import ask
 
+QUESTIONS = json.loads(Path(__file__).with_name("questions.json").read_text())
 CASES = [
-    ("What does the diagnostic LED pattern of three rapid red flashes followed by two solid amber flashes indicate on the X9 flight controller?",
-     ["Primary IMU Magnetometer Calibration Fault", "Compass Interference Lockout", "ERR_IMU_MAG_07"], [12]),
-    ("Can the AeroVantage X9 be used for underwater sonar mapping at a depth of 50 metres?",
-     ["[not found]"], []),
-    ("At what minimum per-cell voltage, in volts, does the X9 trigger a forced emergency Return-to-Home (RTH) landing?",
-     ["3.45 Volts per cell"], [29]),
-    ("What is the maximum sustained wind speed at which the X9 is certified to operate safely?",
-     ["38 knots", "70 km/h", "19.5 m/s"], [44]),
-    ("Who is the current Chief Executive Officer of DJI Innovations?",
-     ["[not found]"], []),
+    (QUESTIONS[0], ["Primary IMU Magnetometer Calibration Fault", "Compass Interference Lockout", "ERR_IMU_MAG_07"], [12]),
+    (QUESTIONS[1], ["[not found]"], []),
+    (QUESTIONS[2], ["3.45 Volts per cell"], [29]),
+    (QUESTIONS[3], ["38 knots", "70 km/h", "19.5 m/s"], [44]),
+    (QUESTIONS[4], ["[not found]"], []),
 ]
 
 
