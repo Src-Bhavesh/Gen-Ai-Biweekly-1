@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroVantage X9 · Manual assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162741;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,nav{width:min(1060px,92%);margin:auto}header{background:white;border-bottom:1px solid #dde4ee}
+nav,.brand,.bar,form,.row,.flex{display:flex;align-items:center;gap:12px}
+nav,.bar{justify-content:space-between}nav{height:72px}.brand{font-size:20px;font-weight:700;letter-spacing:-.6px}
+button,input{font:inherit;color:inherit}button,a{cursor:pointer}button{border:none;background:none;padding:0;text-align:left}
+a{text-decoration:none;color:#1853c9;font-weight:550}button:hover,a:hover{color:#134cef}
+.logo{background:#2259dd;color:white;border-radius:11px;width:38px;height:38px;display:grid;place-items:center}
+.hero{margin:32px 0 26px;background:linear-gradient(105deg,#0c1f3c,#123b78);position:relative;overflow:hidden;padding:40px 42px 28px;color:white;border-radius:20px}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(#bedbff18 1px,transparent 1px),linear-gradient(90deg,#bedbff18 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent,#000)}
+.hero>*{position:relative}.hero>svg{position:absolute;right:5%;top:-10px;width:280px;color:#add4ff}
+small,.eyebrow{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1.45px;text-transform:uppercase}
+.eyebrow{color:#94c8ff}h1{font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-1.9px;margin:11px 0}
+.hero p{color:#d4e5ff;margin:0 0 30px}
+form{background:white;color:#17263f;padding:9px 10px 9px 20px;border-radius:13px;box-shadow:0 6px 18px #07183433}
+input[type=text]{flex:1;min-width:0;outline:none;border:none;font-size:16px}form:focus-within{outline:3px solid #85bcff}
+form button{color:white;background:#245cee;padding:12px 23px;border-radius:9px;font-weight:600}
+form button:hover{color:white;background:#1143c4}
+.meta{font-size:13px;color:#c9dcfa;display:flex;align-items:center;gap:8px;margin-top:15px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#56e3be}label{margin-left:auto;display:flex;align-items:center;gap:5px}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:22px;align-items:start}
+section,aside{background:white;border-radius:16px;border:1px solid #dfe5ee;padding:24px}
+h2{font-size:19px;margin:0;letter-spacing:-.45px}aside p,footer,.muted{color:#65728a;font-size:14px}
+.row{width:100%;border-top:1px solid #e8edf3;padding:16px 0;font-weight:500;line-height:1.5}
+.row:last-child{padding-bottom:0}.row:first-child{margin-top:18px}.row span{flex:1}
+.row b{color:#3467ce;background:#eef4ff;padding:5px 8px;border-radius:7px;font:600 12px monospace}
+.row i{color:#61728f;font:18px sans-serif}aside a.row{font-size:14px}#switch{font-size:13px;color:#245ad3;font-weight:600}
+footer{padding:20px;text-align:center;font-size:12px}
+#result{margin-bottom:22px;border-top:3px solid #2860df}#output{font-size:17px;white-space:pre-wrap}#refs a{display:inline-block;padding:6px 12px;background:#e9f1ff;border-radius:8px;margin:0 8px 8px 0;font-size:13px}
+summary{cursor:pointer;font-size:14px}details{margin-top:12px}blockquote{margin:14px 0;background:#f6f8fc;border-left:3px solid #739dec;padding:14px}
+@media(max-width:850px){.hero>svg{opacity:.24;right:-45px}.grid{grid-template-columns:1fr}.hero{padding:26px 20px}.brand{font-size:17px}nav a{font-size:13px}form{padding:7px 7px 7px 12px}form button{padding:11px 14px}.hero p{font-size:14px}section,aside{padding:18px}.meta{font-size:12px}label{margin-left:0}.bar{flex-wrap:wrap}}
+</style>
+<header><nav><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="29" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l18 18M25 7L7 25"/><circle cx="7" cy="7" r="5"/><circle cx="7" cy="25" r="5"/><circle cx="25" cy="7" r="5"/><circle cx="25" cy="25" r="5"/></svg></span>AeroVantage X9</div><a href="/manual.pdf" target="_blank" rel="noopener">Open manual ↗</a></nav></header>
+<main>
+<div class="hero">
+<svg viewBox="-170 -130 340 260" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+<defs><g id="arm"><path d="M-6 -22L-4 -93H4L6 -22Z" fill="#143a71"/><circle cy="-97" r="10"/><circle cy="-97" r="42" stroke-dasharray="3 3"/><path d="M0 -97Q-17 -113 -36 -110Q-31 -98 0 -97Q19 -81 36 -84Q32 -95 0 -97Z" fill="#93c7ff66"/><circle cy="-97" r="4" fill="currentColor"/></g></defs>
+<g transform="scale(1 .79) rotate(20)"><circle r="113" opacity=".38"/><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/><path d="M-29 -19L0 -35L29 -19V19L0 35L-29 19Z" fill="#1a487e"/><rect x="-18" y="-22" width="36" height="44" rx="9"/><path d="M-9 -9H9M-9 -3H9M-9 3H9M-9 9H9"/></g>
+</svg>
+<div class="eyebrow">Industrial hexacopter &nbsp; / &nbsp; X9</div>
+<h1>Technical assistant</h1>
+<p>Ask about specifications, diagnostics or operating limits.</p>
+<form id="search"><input type="text" id="q" aria-label="Question about the X9 manual" placeholder="Ask the X9 manual…" required maxlength="1000" autocomplete="off"><button id="submit">Ask ↗</button></form>
+<div class="meta"><span class="dot"></span><span id="mode">Connecting…</span><label id="toggle"><input type="checkbox" id="local"> Local only</label></div>
+</div>
+<section hidden id="result" aria-live="polite"><div class="bar"><h2 id="heading">Answer</h2><button id="clear">Clear ×</button></div><p id="question" class="muted"></p><p id="output"></p><div id="refs"></div><details id="details"><summary>View retrieved evidence</summary><div id="quotes"></div></details></section>
+<div class="grid"><section><div class="bar"><h2 id="listTitle">Try a question</h2><button id="switch">Assessment questions →</button></div><div id="list"></div></section>
+<aside><h2>Source manual</h2><p>Technical Maintenance Manual<br><span id="stats"></span></p>
+<div id="links"></div></aside></div>
+<footer id="notice"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const examples=['What do three red flashes followed by two amber flashes mean?','What battery configuration does the X9 use?','When does forced return-to-home begin?','What is the maximum sustained wind speed?','How do I resolve ERR_IMU_MAG_07?']
+let info,assessment=false,busy=false
+function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function link(page,label){const a=el('a',label);a.href='/manual.pdf#page='+page;a.target='_blank';a.rel='noopener';return a}
+function render(){
+ $('list').replaceChildren()
+ $('listTitle').textContent=assessment?'Assessment questions':'Try a question'
+ $('switch').textContent=assessment?'← Suggestions':'Assessment questions →'
+ ;(assessment?info.questions:examples).forEach((q,i)=>{
+ const b=el('button','');b.className='row';b.append(el('b',assessment?'Q'+(i+1):'0'+(i+1)),el('span',q),el('i','↗'))
+ b.onclick=()=>{if(!busy){$('q').value=q;$('search').requestSubmit()}};$('list').append(b)})
+}
+function privacy(){
+ const local=$('local').checked||info.mode==='off'
+ $('mode').textContent=local?'Local retrieval · ChromaDB':info.mode==='questions'?'Gemini query expansion · ChromaDB':'Gemini · ChromaDB'
+ $('notice').textContent=local?'Questions and manual excerpts stay on this device.':info.mode==='questions'?'Only your question is sent to Gemini.':'Gemini receives your question and retrieved excerpts. Switch to Local only to keep both on this device.'
+}
+$('switch').onclick=()=>{assessment=!assessment;render()}
+$('local').onchange=privacy
+$('clear').onclick=()=>{$('result').hidden=true;$('q').value='';$('q').focus()}
+$('search').onsubmit=async event=>{
+ event.preventDefault();if(busy||!info||!$('q').value.trim())return
+ busy=true;$('submit').disabled=true;$('clear').hidden=true;$('result').hidden=false;$('details').hidden=true;$('details').open=false
+ $('question').textContent=$('q').value;$('heading').textContent='Searching the manual…'
+ for(const id of ['refs','quotes','output'])$(id).replaceChildren()
+ try{
+ const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:$('q').value,local:$('local').checked})})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ $('heading').textContent='Answer · '+data.engine;$('output').textContent=data.answer
+ for(const page of data.sources)$('refs').append(link(page,'Page '+page+' ↗'))
+ $('details').hidden=!data.evidence.length
+ for(const item of data.evidence){const quote=el('blockquote','');quote.append(el('small',item.chunk+' · '+item.title),el('div',item.text));$('quotes').append(quote)}
+ }catch{$('heading').textContent='Connection error';$('output').textContent='Check that the local server is running and try again.'}
+ finally{busy=false;$('submit').disabled=false;$('clear').hidden=false}
+}
+fetch('/info').then(r=>r.json()).then(data=>{
+ info=data;$('stats').textContent='50 pages · '+info.count+' indexed chunks';$('toggle').style.display=info.mode==='off'?'none':'flex'
+ for(const [page,title] of [[12,'LED diagnostics'],[29,'Battery & return-to-home'],[44,'Wind limits']]){
+ const a=link(page,'');a.className='row';a.append(el('b','p. '+page),el('span',title),el('i','↗'));$('links').append(a)}
+ privacy();render()
+}).catch(()=>{$('mode').textContent='Unable to load the manual'})
+</script></html>

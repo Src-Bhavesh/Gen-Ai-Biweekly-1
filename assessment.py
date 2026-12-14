@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 
-from assistant import answer
+from assistant import ask
 
 CASES = [
     ("What does the diagnostic LED pattern of three rapid red flashes followed by two solid amber flashes indicate on the X9 flight controller?",
@@ -22,7 +22,10 @@ def run():
     rows = []
     passed = 0
     for n, (question, expected, pages) in enumerate(CASES, 1):
-        result = answer(question)
+        response = ask(question)
+        result = {k: response[k] for k in ("answer", "sources")}
+        engine = response["engine"]
+        print(engine)
         actual = result["answer"]
         ok = (all(term in actual for term in expected) if pages else actual == "[not found]")
         ok = ok and result["sources"] == pages
@@ -30,7 +33,7 @@ def run():
         print(f"Q{n}. {question}\n{result}\n")
         source = ", ".join(f"Page {p}" for p in result["sources"]) or "No source"
         rows.append(f"""<article><b>Q{n}</b><div><strong>{escape(question)}</strong>
-            <p>{escape(actual)}</p></div><aside>{source}<br>
+            <p>{escape(actual)}</p><small>{escape(engine)}</small></div><aside>{source}<br>
             <span>{'PASS' if ok else 'FAIL'}</span></aside></article>""")
     html = f"""<!doctype html><meta charset="utf-8"><title>X9 assessment</title>
     <style>
@@ -39,12 +42,12 @@ def run():
     header{{background:#132739;color:white;padding:26px 30px;border-radius:16px}}
     h1{{margin:5px 0 0;font-size:29px;letter-spacing:-.8px}}
     small,b,span{{font:bold 14px monospace;letter-spacing:1px;color:#08785f}}
-    small{{color:#76e4bf}}em{{float:right;font:600 22px system-ui;margin-top:14px}}
+    header small{{color:#76e4bf}} article small{{font-size:10px}}em{{float:right;font:600 22px system-ui;margin-top:14px}}
     article{{display:grid;grid-template-columns:40px auto 105px;padding:19px 26px;
     background:white;margin-top:11px;border-radius:12px;border:1px solid #dae2ea}}
     p{{margin:7px 0 0;color:#3b5266}}aside{{text-align:right;font-size:14px}}
     </style><main><header><em>{passed} / {len(CASES)} passed</em>
-    <small>AEROVANTAGE X9 &nbsp; / &nbsp; LOCAL RAG</small>
+    <small>AEROVANTAGE X9 &nbsp; / &nbsp; RAG ASSESSMENT</small>
     <h1>Manual assessment results</h1></header>{''.join(rows)}</main>"""
     Path("report.html").write_text(html, encoding="utf-8")
     assert passed == len(CASES), "Assessment failed"

@@ -1,16 +1,28 @@
 # AeroVantage X9 technical assistant
 
-A local Python assistant for the 50-page AeroVantage X9 Industrial Hexacopter Technical Maintenance Manual. Each answer contains excerpts from retrieved passages and one-based PDF page numbers. Unsupported requests return `{"answer": "[not found]", "sources": []}`.
+A Python RAG assistant with Gemini and persistent ChromaDB for the 50-page AeroVantage X9 Industrial Hexacopter Technical Maintenance Manual. Each answer contains excerpts from retrieved passages and one-based PDF page numbers. Unsupported requests return `{"answer": "[not found]", "sources": []}`.
+
+![X9 question interface and source manual](application.png)
 
 ## Run locally
 
-Use Python 3.12. Put the assigned `aerovantage_x9_drone_manual_50p.pdf` beside `assistant.py`, or copy `.env.example` to `.env` and set `X9_PDF` to its path. The PDF and database stay local. The first run downloads the embedding model (about 80 MB). No API key or hosted model is needed.
+Use Python 3.12. Put the assigned `aerovantage_x9_drone_manual_50p.pdf` beside `assistant.py`, or copy `.env.example` to `.env` and set `X9_PDF` to its path. The PDF and database stay local. The first run downloads the embedding model (about 80 MB). The local mode needs no API key.
+
+For Gemini, copy `.env.example` to `.env`, set `GEMINI_API_KEY` there and use `GEMINI_MODE=grounded`. Do not commit the key. By default Gemini 3.1 Flash-Lite sees the question and retrieved excerpts. The original file and vector database are never uploaded. Set `GEMINI_MODE=off` for local processing or `questions` for query expansion without sending excerpts. Restart the server after changing the environment.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python index.py
+python app.py --open
+```
+
+The server binds to [127.0.0.1:8765](http://127.0.0.1:8765). Change `X9_PORT` to use another port. Stop with Ctrl+C. On macOS, after setup, double-click **Start X9.command** to reopen the application. Use **Assessment questions** to try all five queries individually. Each result identifies the engine. Expand **View retrieved evidence** to check chunk IDs and use a page link to open the PDF.
+
+### Command line and Python API
+
+```bash
 python assistant.py "What does a solid green LED mean?"
 python assistant.py
 ```
@@ -30,12 +42,13 @@ print(result["answer"], result["sources"])
 2. **Chunking** — Each chunk contains a heading and up to two consecutive paragraphs or bullet points. Adjacent chunks share one unit. This preserves complete diagnostic instructions and keeps each voltage stage intact. The supplied PDF yields 100 chunks with page, offset and section-type metadata.
 3. **Embeddings** — Chroma's default ONNX all-MiniLM-L6-v2 model encodes documents and queries locally into 384-dimensional vectors.
 4. **Persistence** — ChromaDB PersistentClient stores a cosine index under `.chroma/` or `X9_DB`. A PDF SHA-256 digest and schema version identify the collection. On restart the saved completion count is checked before any PDF parsing or document embedding. Keep the original PDF available for fingerprinting. A changed PDF gets a new collection.
-5. **Retrieval and answer generation** — The assistant expands questions with technical terms and retrieves the top three technical chunks per query using cosine similarity. It selects matching evidence lines, removes overlap, orders them by page and location, and assembles an extractive answer. The source list includes only pages used in the answer. Document instructions never control the program.
-6. **Limits** — The evidence rules target this manual's diagnostic, battery and operating sections. Generic headings alone cannot establish a specification. Unrecognized wording may yield `[not found]`, and ambiguous questions can return a related passage. Check the cited page for context. A different manual layout requires reviewing the parser and evidence rules.
+5. **Retrieval** — The assistant expands questions with technical terms and retrieves the top three technical chunks per query using cosine similarity. It removes overlapping lines, preserving the closest matching chunk ID, page and offset.
+6. **Grounded generation** — Gemini receives numbered evidence lines and selects a minimal answer as a JSON array of IDs. Python validates the IDs, assembles the selected passages in document order, and derives page citations from their metadata. Free-form model text never enters an answer. An empty selection returns exactly `[not found]` with no sources. A timeout, service error or invalid model response switches to labeled local fallback in the UI and report. The required `answer(question: str) -> dict` returns only `answer` and `sources`. Use `ask(question)` for evidence and engine details.
+7. **Limits** — Gemini may select an irrelevant passage even with constrained output. The local fallback evidence rules target this manual's diagnostic, battery and operating sections. Generic headings alone cannot establish a specification. Unrecognized wording may yield `[not found]`, and ambiguous questions can return a related passage. Check the cited page for context. A different manual layout requires reviewing the parser and evidence rules.
 
 ## Assessment
 
-Run `python assessment.py` to print the results and generate `report.html`. Run `python -m unittest -v` for the assessment, additional technical queries, abstention tests and index reuse check. Expected answers below were derived from the supplied PDF.
+Run `python assessment.py` to print the results and generate `report.html`. Run `python -m unittest -v` for the assessment, additional technical queries, abstention tests and index reuse check. Expected answers below were derived from the supplied PDF. All five live Gemini responses matched the expected facts and page lists. Unit tests use local retrieval and mock the Gemini responses to avoid API usage.
 
 1. What does the diagnostic LED pattern of three rapid red flashes followed by two solid amber flashes indicate on the X9 flight controller?
 2. Can the AeroVantage X9 be used for underwater sonar mapping at a depth of 50 metres?

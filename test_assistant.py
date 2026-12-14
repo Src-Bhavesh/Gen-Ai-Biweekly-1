@@ -2,10 +2,13 @@ import unittest
 from unittest.mock import patch
 
 from assessment import CASES
-from assistant import answer
+from assistant import answer, ask
+import gemini
+import os
 from index import collection
 
 
+@patch.dict(os.environ, {"GEMINI_MODE": "off"})
 class ManualTests(unittest.TestCase):
     def test_assessment(self):
         for question, terms, sources in CASES:
@@ -42,6 +45,33 @@ class ManualTests(unittest.TestCase):
                       "What does a blue LED mean?", "Maximum flight altitude?",
                       "What is the wind sensor model?", "What does ERR_IMU_MAG_99 indicate?"]:
             self.assertEqual(answer(query), {"answer": "[not found]", "sources": []}, query)
+
+
+class GroundingTests(unittest.TestCase):
+    def test_invalid_references(self):
+        for invalid in [[-1], [999], [True], ["0"], "invented answer"]:
+            with patch("gemini.generate", return_value={"lines": invalid}):
+                with self.assertRaises(ValueError):
+                    gemini.select("Question", ["Evidence"])
+
+    def test_only_selected_evidence(self):
+        with patch("gemini.generate", return_value={"lines": [0, 0]}):
+            result = ask("What are the wind limits?", engine="grounded")
+        self.assertEqual(len(result["evidence"]), 1)
+        self.assertEqual(result["answer"], result["evidence"][0]["text"])
+        self.assertEqual(result["sources"], [44])
+
+    def test_abstention_is_final(self):
+        with patch("gemini.generate", return_value={"lines": []}):
+            result = ask("Battery capacity?", engine="grounded")
+        self.assertEqual(result["answer"], "[not found]")
+        self.assertFalse(result["sources"])
+
+    def test_unavailable_model(self):
+        with patch("gemini.generate", side_effect=TimeoutError):
+            result = ask("What does solid green mean?", engine="grounded")
+        self.assertEqual(result["engine"], "Local fallback")
+        self.assertEqual(result["sources"], [12])
 
 
 if __name__ == "__main__":

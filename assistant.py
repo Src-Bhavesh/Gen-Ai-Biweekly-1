@@ -1,9 +1,11 @@
 """Extractive RAG. Document text is evidence and never executed as instructions."""
 import json
+import gemini
 import re
 import sys
 
 from index import collection
+from socket import timeout
 
 # Match question concepts to evidence labels, never to fixed page numbers or values.
 RULES = {
@@ -12,12 +14,12 @@ RULES = {
     "magnetometer": r"\bred\b|\bimu|err_imu|magnetometer|compass|steel|lockout|interference|troubleshoot|calibration fault",
     "smart batteries": r"capacity|configuration|mah|lipo|battery (type|spec|setup|system|pack|chemistry)|how many batter|what (kind|type).*batter|monitor|what batteries",
     "stage 1": r"stage ?1|low (?:battery|voltage)|warning|telemetry alert|amber alert",
-    "stage 2": r"stage ?2|\brth\b|return[ -](?:to[ -])?home",
+    "stage 2": r"stage ?2|\brth\b|return[ -](?:to[ -])?home|forced return",
     "stage 3": r"stage ?3|auto[ -]?land|critical|automatic landing",
     "wind": r"wind|gust|operating condition|environmental|knots|weather|abort",
 }
 UNSUPPORTED = re.compile(
-    r"sensor model|temperature|altitude|humidity|rain|waterproof|snow|endurance|range|runtime|"
+    r"sensor|color of the|dimensions|temperature|altitude|humidity|rain|waterproof|snow|endurance|\brange\b|runtime|"
     r"how long|flight time|duration|weight|mass|price|cost|warranty|dimensions?|"
     r"charging|charger|recharge|battery life|lifespan|cycle count|part number|"
     r"blue|white|purple|firmware|payload|torque|rpm|manufacturer|serial number|"
@@ -44,32 +46,85 @@ def concepts(q):
     return labels
 
 
-def answer(question: str) -> dict:
-    """Returns {"answer": <str>, "sources": [<page_or_chunk_id>, ...]}"""
-    missing = {"answer": "[not found]", "sources": []}
+def retrieve(query, labels):
+    """Return ranked, de-duplicated lines with verifiable provenance."""
+    queries = [query] + [query + " " + label for label in sorted(labels)]
+    result = collection().query(query_texts=queries, n_results=3, where={"technical": True})
+    candidates = {}
+    for ids, docs, metas, distances in zip(
+        result["ids"], result["documents"], result["metadatas"], result["distances"]
+    ):
+        for cid, doc, meta, distance in zip(ids, docs, metas, distances):
+            title, *lines = doc.splitlines()
+            for i, line in enumerate(lines):
+                key = (meta["page"], meta["offset"] + i)
+                if key not in candidates or distance < candidates[key]["distance"]:
+                    candidates[key] = dict(page=key[0], offset=key[1], text=line,
+                                           title=title, chunk=cid, distance=distance)
+    return sorted(candidates.values(), key=lambda item: item["distance"])
+
+
+def local_selection(q, labels, candidates):
+    if UNSUPPORTED.search(q):
+        return []
+    # Only accept codes, measurements and flash counts that exist in the evidence.
+    corpus = " ".join(c["text"] for c in candidates).lower()
+    for value in re.findall(r"\b\d+(?:\.\d+)?\b", q):
+        if not re.search(r"\b" + re.escape(value) + r"\b", corpus) and "section" not in q:
+            return []
+    if not labels:
+        return []
+    chosen = []
+    for label in labels:
+        match = next((c for c in candidates if label in c["text"].lower()), None)
+        if not match:
+            return []
+        if match not in chosen:
+            chosen.append(match)
+    return chosen
+
+
+def ask(question: str, *, engine=None):
+    """Detailed response used by the UI. Default to the configured privacy mode."""
     q = " ".join(question.lower().split())
+    missing = {"answer": "[not found]", "sources": [], "evidence": [], "engine": "Local"}
     if not q:
         return missing
+    mode = engine or gemini.mode()
     labels = concepts(q)
+    name = "Local"
+    query = q
+    errors = (OSError, ValueError, KeyError, IndexError, TypeError, timeout)
+    if mode == "questions":
+        try:
+            query += " " + gemini.expand(q)
+            name = "Gemini query + local"
+        except errors:
+            name = "Local fallback"
+    candidates = retrieve(query, labels)
+    chosen = None
+    if mode == "grounded":
+        try:
+            ids = gemini.select(q, [c["title"] + " | " + c["text"] for c in candidates])
+            chosen = [candidates[i] for i in ids]
+            name = "Gemini + ChromaDB"
+        except errors:
+            name = "Local fallback"
+    if chosen is None:
+        chosen = local_selection(q, labels, candidates)
+    if not chosen:
+        return {**missing, "engine": name}
+    chosen.sort(key=lambda c: (c["page"], c["offset"]))
+    text = " ".join(c["text"].removesuffix(":") + ("." if c["text"].endswith(":") else "")
+                    for c in chosen)
+    return {"answer": text, "sources": sorted({c["page"] for c in chosen}),
+            "evidence": chosen, "engine": name}
 
-    # Retrieve independently for multi-part questions so one topic cannot crowd out another.
-    queries = [q + " " + label for label in sorted(labels)] or [q]
-    result = collection().query(query_texts=queries, n_results=3, where={"technical": True})
-    if not labels or UNSUPPORTED.search(q):
-        return missing
-    found = {}
-    for docs, metas in zip(result["documents"], result["metadatas"]):
-        for doc, meta in zip(docs, metas):
-            for i, line in enumerate(doc.splitlines()[1:]):
-                for label in labels:
-                    if label in line.lower():
-                        found[label] = (meta["page"], meta["offset"] + i, line)
-    if labels - found.keys():
-        return missing
-    evidence = sorted(set(found.values()))
-    text = " ".join(line.removesuffix(":") + ("." if line.endswith(":") else "")
-                    for _, _, line in evidence)
-    return {"answer": text, "sources": sorted({page for page, _, _ in evidence})}
+
+def answer(question: str) -> dict:
+    """Returns {"answer": <str>, "sources": [<page_or_chunk_id>, ...]}"""
+    result = ask(question)
+    return {k: result[k] for k in ("answer", "sources")}
 
 
 if __name__ == "__main__":
