@@ -18,7 +18,7 @@ python index.py
 python app.py --open
 ```
 
-The server binds to [127.0.0.1:8765](http://127.0.0.1:8765). Change `X9_PORT` to use another port. Stop with Ctrl+C. On macOS, after setup, double-click **Start X9.command** to reopen the application. Use **Assessment questions** to try all five queries individually. Each result identifies the engine. Expand **View retrieved evidence** to check chunk IDs and use a page link to open the PDF.
+The server binds to [127.0.0.1:8765](http://127.0.0.1:8765). Change `X9_PORT` to use another port. Stop with Ctrl+C. On macOS, after setup, double-click **Start X9.command** to reopen the application. Use **Assessment questions** to try all five queries individually. Press Enter to ask or Shift+Enter to insert a line break. The selector inside the question box switches between Gemini and local search. **Copy** includes page citations. **History** keeps the latest 20 results in the current tab and clears on reload. Reopening a result makes no API call. Each result identifies the engine. Expand **View retrieved evidence** to check chunk IDs and use a page link to open the PDF.
 
 ### Command line and Python API
 
@@ -37,6 +37,43 @@ print(result["answer"], result["sources"])
 ```
 
 ## Architecture and workflow
+
+The index is built once per PDF version. Each question searches the saved vectors, and the selected passages supply both the answer and its citations.
+
+```mermaid
+flowchart TD
+    PDF["X9 manual · 50 pages"] --> Check{"Complete index for<br/>this PDF hash?"}
+    Check -->|No| Parse["pypdf · extract pages<br/>and split overlapping chunks"]
+    Parse --> Embed["MiniLM · embed 100 chunks"]
+    Embed --> DB[("Persistent ChromaDB<br/>vectors + text + page metadata")]
+    Check -->|Yes · reuse| DB
+
+    UI["Web app · CLI · Python API"] --> Q["Question"]
+    Q -->|Grounded or local| Vector["MiniLM · embed query"]
+    Q -->|Expansion mode only| Rewrite["Gemini · expand question"]
+    Rewrite --> Vector
+    DB --> Search["Cosine search<br/>4 technical + 1 general chunk at most"]
+    Vector --> Search
+    Search --> Lines["Remove overlapping evidence lines"]
+
+    Lines -->|Grounded| Gemini["Gemini · select line IDs"]
+    Gemini --> Validate{"Valid response?"}
+    Validate -->|No| Error["Service error · HTTP 503"]
+    Validate -->|Yes| Found{"Evidence selected?"}
+    Lines -->|Local or expansion mode| Local["Local text matching"]
+    Local --> Found
+    Found -->|Yes| Answer["Selected manual text<br/>+ cited PDF pages"]
+    Found -->|No| Missing["[not found] · no sources"]
+
+    classDef source fill:#eaf2ff,stroke:#4169bc,color:#102e64
+    classDef model fill:#f1ecff,stroke:#8661cd,color:#42247b
+    classDef good fill:#e3f7ef,stroke:#239574,color:#134c41
+    classDef warn fill:#fff3dd,stroke:#ca8735,color:#693e0a
+    class PDF,UI,DB,Search source
+    class Gemini,Rewrite,Vector,Embed model
+    class Answer good
+    class Error,Missing warn
+```
 
 1. **Ingestion** — pypdf reads all 50 pages in order. The parser strips recurring headers, footers and audit notices. It separates numbered technical sections from generic module overviews because some module headings describe unrelated topics.
 2. **Chunking** — Each chunk contains a heading and up to two consecutive paragraphs or bullet points. Adjacent chunks share one unit. This preserves complete diagnostic instructions and keeps each voltage stage intact. The supplied PDF yields 100 chunks with page, offset and section-type metadata.

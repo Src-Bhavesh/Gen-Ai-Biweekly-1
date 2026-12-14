@@ -1,102 +1,324 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AeroVantage X9 · Manual assistant</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroVantage · X9 Manual Assistant</title>
+<link rel="icon" href="data:,">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162741;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main,nav{width:min(1060px,92%);margin:auto}header{background:white;border-bottom:1px solid #dde4ee}
-nav,.brand,.bar,form,.row,.flex{display:flex;align-items:center;gap:12px}
-nav,.bar{justify-content:space-between}nav{height:72px}.brand{font-size:20px;font-weight:700;letter-spacing:-.6px}
-button,input{font:inherit;color:inherit}button,a{cursor:pointer}button{border:none;background:none;padding:0;text-align:left}
-a{text-decoration:none;color:#1853c9;font-weight:550}button:hover,a:hover{color:#134cef}
-.logo{background:#2259dd;color:white;border-radius:11px;width:38px;height:38px;display:grid;place-items:center}
-.hero{margin:32px 0 26px;background:linear-gradient(105deg,#0c1f3c,#123b78);position:relative;overflow:hidden;padding:40px 42px 28px;color:white;border-radius:20px}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(#bedbff18 1px,transparent 1px),linear-gradient(90deg,#bedbff18 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent,#000)}
-.hero>*{position:relative}.hero>svg{position:absolute;right:5%;top:-10px;width:280px;color:#add4ff}
-small,.eyebrow{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1.45px;text-transform:uppercase}
-.eyebrow{color:#94c8ff}h1{font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-1.9px;margin:11px 0}
-.hero p{color:#d4e5ff;margin:0 0 30px}
-form{background:white;color:#17263f;padding:9px 10px 9px 20px;border-radius:13px;box-shadow:0 6px 18px #07183433}
-input[type=text]{flex:1;min-width:0;outline:none;border:none;font-size:16px}form:focus-within{outline:3px solid #85bcff}
-form button{color:white;background:#245cee;padding:12px 23px;border-radius:9px;font-weight:600}
-form button:hover{color:white;background:#1143c4}
-.meta{font-size:13px;color:#c9dcfa;display:flex;align-items:center;gap:8px;margin-top:15px;flex-wrap:wrap}
-.dot{width:7px;height:7px;border-radius:50%;background:#56e3be}label{margin-left:auto;display:flex;align-items:center;gap:5px}
-.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:22px;align-items:start}
-section,aside{background:white;border-radius:16px;border:1px solid #dfe5ee;padding:24px}
-h2{font-size:19px;margin:0;letter-spacing:-.45px}aside p,footer,.muted{color:#65728a;font-size:14px}
-.row{width:100%;border-top:1px solid #e8edf3;padding:16px 0;font-weight:500;line-height:1.5}
-.row:last-child{padding-bottom:0}.row:first-child{margin-top:18px}.row span{flex:1}
-.row b{color:#3467ce;background:#eef4ff;padding:5px 8px;border-radius:7px;font:600 12px monospace}
-.row i{color:#61728f;font:18px sans-serif}aside a.row{font-size:14px}#switch{font-size:13px;color:#245ad3;font-weight:600}
-footer{padding:20px;text-align:center;font-size:12px}
-#result{margin-bottom:22px;border-top:3px solid #2860df}#output{font-size:17px;white-space:pre-wrap}#refs a{display:inline-block;padding:6px 12px;background:#e9f1ff;border-radius:8px;margin:0 8px 8px 0;font-size:13px}
-summary{cursor:pointer;font-size:14px}details{margin-top:12px}blockquote{margin:14px 0;background:#f6f8fc;border-left:3px solid #739dec;padding:14px}
-@media(max-width:850px){.hero>svg{opacity:.24;right:-45px}.grid{grid-template-columns:1fr}.hero{padding:26px 20px}.brand{font-size:17px}nav a{font-size:13px}form{padding:7px 7px 7px 12px}form button{padding:11px 14px}.hero p{font-size:14px}section,aside{padding:18px}.meta{font-size:12px}label{margin-left:0}.bar{flex-wrap:wrap}}
-</style>
-<header><nav><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="29" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l18 18M25 7L7 25"/><circle cx="7" cy="7" r="5"/><circle cx="7" cy="25" r="5"/><circle cx="25" cy="7" r="5"/><circle cx="25" cy="25" r="5"/></svg></span>AeroVantage X9</div><a href="/manual.pdf" target="_blank" rel="noopener">Open manual ↗</a></nav></header>
+*{box-sizing:border-box}
+:root{--ink:#13233b;--soft:#526580;--blue:#2258e2;--line:#dce5ef}
+body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f8fc}
+main,nav{width:min(1110px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.flex,.bar,button,a,.icon,.tag,.tools{display:flex;align-items:center;gap:10px}
+nav,.bar{justify-content:space-between}
+nav{height:72px}
+button,a,textarea,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button,a{text-decoration:none;border:none;background:none;padding:0;text-align:left;font-weight:550;transition:background .18s,color .18s}
+button:hover,a:hover{color:var(--blue)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #5c99ff;outline-offset:3px}
+[hidden]{display:none!important}
+svg:not(.drone){width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.7px;gap:7px}
+.brand svg{color:var(--blue);width:37px;height:37px;stroke-width:2.6}
+.brand span{font-size:12px;background:#e9efff;color:var(--blue);letter-spacing:.4px;border-radius:6px;padding:3px 8px;margin-left:4px}
+.tools{gap:22px;font-size:14px}.outline{background:white;border:1px solid #d2dce9;border-radius:10px;padding:9px 15px;box-shadow:0 2px 3px #16355f07}
+.hero{margin:30px 0;position:relative;border:1px solid #d5e2f4;border-radius:23px;padding:36px 38px 24px;overflow:hidden;background:linear-gradient(112deg,#eef5ff,#d6e9ff 80%,#d5e5fa)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(#5987ac1c 1px,transparent 1px),linear-gradient(90deg,#5987ac1c 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(90deg,transparent 18%,black)}
+.drone{position:absolute;top:0;right:3%;width:40%;max-height:195px;filter:drop-shadow(0 10px 7px #24456e26)}
+.intro{position:relative}
+small,.kicker{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue)}
+.kicker:before{content:'';width:20px;height:2px;background:var(--blue);display:inline-block;vertical-align:middle;margin-right:9px}
+h1{font-size:clamp(36px,4vw,53px);letter-spacing:-2.3px;line-height:1.12;margin:12px 0 8px;font-weight:720}
+.intro p{color:#425a78;margin:0 0 31px;font-size:16px}
+form{position:relative;background:white;padding:19px 20px 14px;border-radius:16px;box-shadow:0 6px 18px #16396712,0 1px 3px #31456817;border:1px solid #c6d6ed}
+form:focus-within{border-color:#5585ed;box-shadow:0 0 0 3px #2a64ee1a}
+textarea{width:100%;resize:none;display:block;outline:none!important;border:0;padding:0;font-size:17px;line-height:1.5;min-height:51px;max-height:158px;background:white}
+textarea::placeholder{color:#687991}
+.primary{color:white;background:var(--blue);border-radius:10px;padding:11px 19px;gap:15px;box-shadow:0 3px 6px #1840a421}
+.primary:hover{background:#1748ca;color:white}
+.primary svg{stroke-width:2.2}
+.mode{display:flex;align-items:center;position:relative;gap:7px;font-size:14px;color:#2e4563;font-weight:550;cursor:pointer}
+.mode select{position:absolute;inset:0;opacity:0;width:100%}
+.mode:focus-within{outline:2px solid var(--blue)}
+.mode svg:first-child{color:#4259df;fill:#edf2ff}
+#notice{position:relative;color:#47617f;font-size:12px;margin:14px 0 0;gap:6px}
+#notice svg{width:15px;height:15px}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;align-items:start;gap:26px;margin-bottom:40px}
+section,aside{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 8px #1a365105;padding:23px 25px}
+h2,h3,p{margin:0}
+h2{font-size:19px;letter-spacing:-.45px}
+.tabs{border-bottom:1px solid var(--line);gap:24px}
+.tabs button{padding-bottom:15px;border-bottom:2px solid transparent;color:var(--soft);font-size:15px}
+.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.tabs svg{width:17px}
+.row{width:100%;gap:13px;font-size:14px;line-height:1.5;padding:13px 0;border-bottom:1px solid #e9eef5}
+.row:last-child{border:none;padding-bottom:0}
+.row span{flex:1}
+.row>svg{color:#71829a;width:17px}
+.row:hover>svg{color:var(--blue)}
+.icon{justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:10px;color:var(--blue);background:#edf3ff;font-size:12px;font-style:normal}
+#list .row:nth-child(2) i{background:#e6f7f0;color:#07826b}
+#list .row:nth-child(3) i{background:#f1edff;color:#7449c4}
+#list .row:nth-child(4) i{background:#e5f7fc;color:#157a9f}
+#list .row:nth-child(5) i{background:#fff2e0;color:#af5f15}
+.manual{background:#122c53;color:white;border-radius:12px;margin:17px 0 18px;padding:17px;gap:14px;line-height:1.4}
+.manual:hover{color:white;background:#193962}
+.manual span{flex:1}.manual em{color:#c2d6ef;display:block;font-size:12px;font-style:normal;font-weight:400;margin-top:5px}
+.manual .icon{background:#ffffff18;color:white;width:41px;height:50px;border-radius:6px}
+.manual .icon svg{width:25px;height:25px}
+aside small{color:#64758c;font-size:10px}
+aside .row{padding:12px 0;gap:8px}
+aside .row b{font:550 12px ui-monospace,monospace;color:#3556a5;background:#eef3ff;padding:4px 7px;border-radius:6px}
+aside .row:last-child{padding-bottom:0}
+#result{margin-bottom:26px;overflow-wrap:anywhere;scroll-margin-top:18px}
+#question{font-size:21px;letter-spacing:-.4px;margin:16px 0 8px}
+#output{font-size:17px;line-height:1.65;max-width:85ch}
+#refs{flex-wrap:wrap}#refs a{font-size:14px;color:#194cc8;background:#eff4ff;padding:6px 12px;border-radius:8px;margin-top:15px}
+#refs svg{width:15px}
+summary{cursor:pointer;font-weight:550}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:15px;font-size:14px}
+blockquote{margin:12px 0 0;background:#f7f9fd;border-left:3px solid #7598f0;padding:14px}
+blockquote small{display:block;margin-bottom:5px}
+.muted,#quotes p{color:var(--soft);font-size:14px;margin-top:13px}
+#result.busy small:before{content:'';display:inline-block;border:2px solid #bdceff;border-top-color:var(--blue);width:12px;height:12px;vertical-align:middle;border-radius:50%;animation:spin .9s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog{border:none;border-radius:18px;width:min(540px,92%);padding:25px;color:var(--ink);box-shadow:0 15px 70px #0b233655}
+dialog::backdrop{background:#10284d55;backdrop-filter:blur(3px)}
+#erase{font-size:14px;color:#b13838;margin-top:22px}
+#recent{overflow:auto;max-height:55vh;overflow-wrap:anywhere}
+#recent em{display:block;font-size:12px;color:var(--soft);font-style:normal;font-weight:400;margin-top:4px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.hero{padding:28px 23px 18px}.drone{top:22px;width:36%;right:1%}.intro p{max-width:58%}.tabs{gap:16px}}
+@media(max-width:640px){nav{height:62px}.brand{font-size:17px;gap:3px}.brand svg{width:30px}.tools{gap:13px}.tools span,.tabs svg,.hideSmall{display:none}.tools button,.tools a{padding:9px}.hero{margin:16px 0 18px;padding:19px 14px 14px;border-radius:17px}.drone{width:42%;right:0;top:38px;max-height:99px}h1{font-size:32px;letter-spacing:-1.25px;width:60%}.intro p{font-size:13px;max-width:65%;margin-bottom:18px}.kicker{font-size:10px}.primary{font-size:14px;padding:10px 14px}.mode{font-size:13px}form{padding:14px 12px 12px}textarea{font-size:16px;min-height:72px}.grid{gap:18px}section,aside{padding:18px 15px}.tabs button{font-size:14px}.row{gap:9px}.tools svg{width:20px;height:20px}#question{font-size:18px}#output{font-size:16px}#notice{align-items:flex-start}#notice svg{margin-top:2px}#result .tools{gap:0}#heading{letter-spacing:.5px}}
+@media(max-width:360px){.tabs{gap:9px}.tabs button{font-size:13px}.mode{font-size:12px;gap:4px}}
+</style></head>
+<body>
+<header><nav>
+<div class="brand flex"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 27L18 4l15 23-15-7zM11 30l7-4 7 4" /></svg>AeroVantage<span>X9</span></div>
+<div class="tools"><button title="Question history" id="history" aria-label="Question history"><i data-icon="clock"></i><span>History</span></button>
+<a href="/manual.pdf" target="_blank" rel="noopener" class="outline" aria-label="Open manual"><i data-icon="book"></i><span>Open manual</span><i class="hideSmall" data-icon="external"></i></a></div>
+</nav></header>
 <main>
 <div class="hero">
-<svg viewBox="-170 -130 340 260" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
-<defs><g id="arm"><path d="M-6 -22L-4 -93H4L6 -22Z" fill="#143a71"/><circle cy="-97" r="10"/><circle cy="-97" r="42" stroke-dasharray="3 3"/><path d="M0 -97Q-17 -113 -36 -110Q-31 -98 0 -97Q19 -81 36 -84Q32 -95 0 -97Z" fill="#93c7ff66"/><circle cy="-97" r="4" fill="currentColor"/></g></defs>
-<g transform="scale(1 .79) rotate(20)"><circle r="113" opacity=".38"/><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/><path d="M-29 -19L0 -35L29 -19V19L0 35L-29 19Z" fill="#1a487e"/><rect x="-18" y="-22" width="36" height="44" rx="9"/><path d="M-9 -9H9M-9 -3H9M-9 3H9M-9 9H9"/></g>
-</svg>
-<div class="eyebrow">Industrial hexacopter &nbsp; / &nbsp; X9</div>
-<h1>Technical assistant</h1>
-<p>Ask about specifications, diagnostics or operating limits.</p>
-<form id="search"><input type="text" id="q" aria-label="Question about the X9 manual" placeholder="Ask the X9 manual…" required maxlength="1000" autocomplete="off"><button id="submit">Ask ↗</button></form>
-<div class="meta"><span class="dot"></span><span id="mode">Connecting…</span><label id="toggle"><input type="checkbox" id="local"> Local only</label></div>
+<svg class="drone" viewBox="0 0 540 250" aria-hidden="true">
+<defs>
+ <linearGradient id="carbon" x2=".15" y2="1"><stop stop-color="#738393"/><stop offset=".35" stop-color="#34485c"/><stop offset="1" stop-color="#0c192c"/></linearGradient>
+ <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d6e1ec"/><stop offset=".6" stop-color="#a5b5c9"/><stop offset="1" stop-color="#627893"/></linearGradient>
+ <radialGradient id="glass"><stop stop-color="#6cd4ff"/><stop offset=".35" stop-color="#125194"/><stop offset=".6" stop-color="#0a152e"/><stop offset=".85" stop-color="#324b63"/><stop offset="1" stop-color="#081524"/></radialGradient>
+ <g id="motor">
+  <path d="M-11 0v17q11 4 22 0V0" fill="url(#carbon)" stroke="#17263b"/>
+  <path d="M-11 10q11 4 22 0v4q-11 4-22 0" fill="#ff7433"/>
+  <ellipse rx="11" ry="4" fill="#15283a" stroke="#7991a9"/>
+  <ellipse cy="-7" rx="68" ry="18" fill="#72a6c1" fill-opacity=".06" stroke="#749bb8" stroke-width=".7" stroke-opacity=".6"/>
+  <path d="M0 0v-9" stroke="#283947" stroke-width="5"/>
+  <ellipse cy="-8" rx="6" ry="3" fill="url(#shell)"/>
+ </g>
+ <g id="blade"><path d="M-2 1C-10 -3 -23 -5 -66 -2L-63 1Q-40 5 -2 1L2 -1Q18 6 66 2L63 -1Q36 -5 2 -1" fill="#1b2d40"/><path d="M-59 -2v3M59 2v-3" stroke="#ff7a30" stroke-width="4"/><ellipse rx="5" ry="2" fill="#748799"/></g>
+ <g id="boom">
+  <path d="M0 0H172" stroke="#102134" stroke-width="11"/>
+  <path d="M0 -3H172" stroke="#596e80" stroke-width="3"/>
+  <path d="M45 0h24M142 0h14" stroke="url(#carbon)" stroke-width="15"/>
+  <path d="M65 0h4M145 0h4" stroke="#fe8333" stroke-width="13"/>
+ </g>
+ <g id="leg" fill="none" stroke-linejoin="round">
+  <path d="M5 0L-12 66M23 8L-9 66M-35 74L30 56" stroke="#122036" stroke-width="8" stroke-linecap="round"/>
+  <path d="M7 0L-10 66M-35 72L29 54" stroke="#64778c" stroke-width="2"/>
+  <path d="M-30 72l6 -2M20 59l6 -2" stroke="#f87d29" stroke-width="8"/>
+ </g>
+</defs>
+<g fill="none" stroke="#7ea6c6" stroke-width=".8" opacity=".65"><ellipse cx="270" cy="119" rx="213" ry="71" stroke-dasharray="4 5"/><path d="M270 5v235M21 119H512" stroke-dasharray="2 6"/><path d="M26 45v-12h12m465 0h12v12M26 198v12h12m465 0h12v-12"/></g>
+<g transform="translate(270 114)">
+ <use href="#leg" x="-46" y="17"/><use href="#leg" transform="translate(48 21) scale(-1 1)"/>
+ <use href="#boom" transform="rotate(-157) scale(.85 1)"/>
+ <use href="#boom" transform="rotate(-47) scale(.55 1)"/>
+ <use href="#boom" transform="rotate(-6) scale(1.12 1)"/>
+ <use href="#boom" transform="rotate(174) scale(1.12 1)"/>
+ <use href="#motor" x="-134" y="-72"/><use href="#blade" transform="translate(-134 -80) rotate(-9)"/>
+ <use href="#motor" x="64" y="-84"/><use href="#blade" transform="translate(64 -92) rotate(11)"/>
+ <use href="#motor" x="192" y="-34"/><use href="#blade" transform="translate(192 -42) rotate(-6)"/>
+ <use href="#motor" x="-192" y="3"/><use href="#blade" transform="translate(-192 -5) rotate(8)"/>
+ <path d="M-26 26v22h34V24" fill="#162839"/><rect x="-32" y="44" width="48" height="30" rx="9" fill="url(#carbon)" stroke="#172436" stroke-width="2"/>
+ <circle cx="-15" cy="60" r="15" fill="url(#glass)" stroke="#899db1" stroke-width="2"/>
+ <circle cx="-18" cy="57" r="2.4" fill="white" opacity=".65"/>
+ <path d="M-69 -7L6 -29L67 -5V14L5 37L-58 24Z" fill="url(#carbon)" stroke="#132031" stroke-width="2"/>
+ <path d="M-65 6L-6 19L65 -2M-52 17L-9 27L50 10" fill="none" stroke="#70869e" stroke-width="2"/>
+ <use href="#boom" transform="rotate(132) scale(.55 1)"/>
+ <use href="#boom" transform="rotate(23) scale(.85 1)"/>
+ <path d="M-70 -9L-32 -30L22 -36L67 -17L68 0L-3 19L-62 6Z" fill="url(#shell)" stroke="#425977" stroke-width="1.4"/>
+ <path d="M-70 -9L-3 6L67 -17L23 -36L-28 -30Z" fill="#f4f8ff"/>
+ <path d="M-62 -11L-9 0L42 -21L21 -31L-29 -25Z" fill="#becddd"/>
+ <path d="M-59 -5l45 10v9L-55 5Z" fill="#13253b"/>
+ <path d="M-52 0l8 2m13 3l8 2" stroke="#4be5e1" stroke-width="2"/>
+ <path d="M9 7l44 -13" stroke="#324b65" stroke-width="5" stroke-dasharray="3 2"/>
+ <path d="M-26 -17l33 7 25 -10 -32 -6Z" fill="#295ceb"/>
+ <path d="M-30 -19v-22m66 14v-23" stroke="#24384c" stroke-width="3"/>
+ <ellipse cx="-30" cy="-42" rx="10" ry="4" fill="url(#shell)"/>
+ <ellipse cx="36" cy="-51" rx="10" ry="4" fill="url(#shell)"/>
+ <use href="#motor" x="-63" y="55"/><use href="#blade" transform="translate(-63 47) rotate(-12)"/>
+ <use href="#motor" x="134" y="40"/><use href="#blade" transform="translate(134 32) rotate(9)"/>
+</g></svg>
+<div class="intro"><div class="kicker">Technical assistant</div>
+<h1>Ask the X9 manual</h1><p>Find specifications, diagnose alerts and check operating limits.</p></div>
+<form id="search">
+<textarea rows="2" maxlength="1000" id="q" aria-label="Question about the X9 manual" placeholder="Ask a question about the X9…" required></textarea>
+<div class="bar">
+<label class="mode"><i data-icon="spark"></i><span id="mode">Connecting…</span><i data-icon="down"></i>
+<select aria-label="Answer mode" id="engine"><option value="cloud">Gemini</option><option value="local">Local only</option></select></label>
+<button id="submit" class="primary" disabled>Ask<i data-icon="send"></i></button>
+</div></form>
+<div id="notice" class="flex"><i data-icon="lock"></i><span id="privacy">Connecting to the manual…</span></div>
 </div>
-<section hidden id="result" aria-live="polite"><div class="bar"><h2 id="heading">Answer</h2><button id="clear">Clear ×</button></div><p id="question" class="muted"></p><p id="output"></p><div id="refs"></div><details id="details"><summary>View retrieved evidence</summary><div id="quotes"></div></details></section>
-<div class="grid"><section><div class="bar"><h2 id="listTitle">Try a question</h2><button id="switch">Assessment questions →</button></div><div id="list"></div></section>
-<aside><h2>Source manual</h2><p>Technical Maintenance Manual<br><span id="stats"></span></p>
-<div id="links"></div></aside></div>
-<footer id="notice"></footer>
-</main>
+<section id="result" hidden aria-live="polite">
+<div class="bar"><small id="heading"></small><div class="tools">
+<button id="copy" aria-label="Copy answer and citations"><i data-icon="copy"></i><span>Copy</span></button>
+<button id="clear" aria-label="New question"><i data-icon="plus"></i><span>New question</span></button>
+</div></div>
+<h2 id="question"></h2><p id="output"></p><div class="flex" id="refs"></div>
+<details id="details"><summary>View retrieved evidence</summary><div id="quotes"></div></details>
+</section>
+<div class="grid">
+<section><div class="tabs flex"><button aria-pressed="true" id="examples"><i data-icon="bulb"></i>Suggestions</button><button id="assessment" aria-pressed="false"><i data-icon="check"></i>Assessment questions</button></div><div id="list"></div></section>
+<aside><h2>Source manual</h2>
+<a class="manual" href="/manual.pdf" target="_blank" rel="noopener"><i class="icon"><i data-icon="file"></i></i><span>Technical Maintenance Manual<em id="stats"></em></span><i data-icon="external"></i></a>
+<small>Quick reference</small><div id="links"></div></aside>
+</div></main>
+<dialog id="drawer" aria-labelledby="historyTitle"><div class="bar"><h2 id="historyTitle">Question history</h2><button id="close" aria-label="Close history"><i data-icon="close"></i></button></div>
+<p class="muted" id="hint"></p><div id="recent"></div><button id="erase">Clear history</button></dialog>
 <script>
 const $=id=>document.getElementById(id)
+const paths={
+ clock:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l4 2',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ external:'M6 18 18 6M6 6h12v12', down:'m6 9 6 6 6-6', send:'M12 20V4m-7 7 7-7 7 7',
+ spark:'M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6M19 16v5m-2.5-2.5h5',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+ copy:'M9 9h12v12H9zM5 15H3V3h12v2',plus:'M5 12h14M12 5v14',close:'M6 6l12 12M18 6 6 18',
+ bulb:'M9 18h6c0-4 4-4 4-9A7 7 0 1 0 5 9c0 5 4 5 4 9m1 3h4',
+ check:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 13l2 2 4-4',
+ file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5',
+ pulse:'M2 12h5l3-8 4 16 3-8h5',battery:'M2 6h17v12H2zM22 10v4M7 10v4m4-4v4',
+ home:'M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6',
+ wind:'M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3',
+ tool:'M14 4a6 6 0 0 0-3 7l-8 8 2 2 8-8a6 6 0 0 0 7-8l-4 4-3-3 3-3z',
+ arrow:'M4 12h16m-6-6 6 6-6 6'
+}
+function icon(key){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+ const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[key]);svg.append(p);return svg
+}
+document.querySelectorAll('[data-icon]').forEach(i=>{const svg=icon(i.dataset.icon);svg.setAttribute('class',i.className);i.replaceWith(svg)})
 const examples=['What do three red flashes followed by two amber flashes mean?','What battery configuration does the X9 use?','When does forced return-to-home begin?','What is the maximum sustained wind speed?','How do I resolve ERR_IMU_MAG_07?']
-let info,assessment=false,busy=false
 function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
 function link(page,label){const a=el('a',label);a.href='/manual.pdf#page='+page;a.target='_blank';a.rel='noopener';return a}
-function render(){
+let info,busy=false,current,copyTimer
+const session=[]
+function buttons(assessment){
  $('list').replaceChildren()
- $('listTitle').textContent=assessment?'Assessment questions':'Try a question'
- $('switch').textContent=assessment?'← Suggestions':'Assessment questions →'
- ;(assessment?info.questions:examples).forEach((q,i)=>{
- const b=el('button','');b.className='row';b.append(el('b',assessment?'Q'+(i+1):'0'+(i+1)),el('span',q),el('i','↗'))
- b.onclick=()=>{if(!busy){$('q').value=q;$('search').requestSubmit()}};$('list').append(b)})
+ $('examples').setAttribute('aria-pressed',!assessment)
+ $('assessment').setAttribute('aria-pressed',assessment)
+ const questions=assessment?info.questions:examples
+ questions.forEach((text,i)=>{
+   const b=el('button',''),glyph=el('i','');glyph.className='icon'
+   glyph.append(assessment?'Q'+(i+1):icon(['pulse','battery','home','wind','tool'][i]))
+   b.className='row';b.append(glyph,el('span',text),icon('arrow'));b.disabled=busy
+   b.onclick=()=>{$('q').value=text;resize();$('search').requestSubmit()}
+   $('list').append(b)
+ })
+}
+function resize(){
+ const input=$('q');input.style.height='auto';input.style.height=input.scrollHeight+'px'
 }
 function privacy(){
- const local=$('local').checked||info.mode==='off'
- $('mode').textContent=local?'Local retrieval · ChromaDB':info.mode==='questions'?'Gemini query expansion · ChromaDB':'Gemini · ChromaDB'
- $('notice').textContent=local?'Questions and manual excerpts stay on this device.':info.mode==='questions'?'Only your question is sent to Gemini.':'Gemini receives your question and retrieved excerpts. Switch to Local only to keep both on this device.'
+ const local=$('engine').value==='local'
+ $('mode').textContent=local?'Local only':info.mode==='questions'?'Gemini search':'Gemini'
+ $('privacy').textContent=local?'Your question and manual stay on this device.':info.mode==='questions'?'Only your question goes to Gemini.':'Gemini receives your question and relevant manual excerpts.'
 }
-$('switch').onclick=()=>{assessment=!assessment;render()}
-$('local').onchange=privacy
-$('clear').onclick=()=>{$('result').hidden=true;$('q').value='';$('q').focus()}
-$('search').onsubmit=async event=>{
- event.preventDefault();if(busy||!info||!$('q').value.trim())return
- busy=true;$('submit').disabled=true;$('clear').hidden=true;$('result').hidden=false;$('details').hidden=true;$('details').open=false
- $('question').textContent=$('q').value;$('heading').textContent='Searching the manual…'
- for(const id of ['refs','quotes','output'])$(id).replaceChildren()
+function show(question,data){
+ current=data
+ clearTimeout(copyTimer);$('copy').querySelector('span').textContent='Copy'
+ $('result').hidden=false;$('details').open=false;$('details').hidden=!data
+ $('copy').hidden=!data?.sources.length;$('question').textContent=question
+ $('result').classList.toggle('busy',!data)
+ $('heading').textContent=data?data.engine:'Searching the manual…'
+ $('output').textContent=data?.answer||''
+ $('refs').replaceChildren();$('quotes').replaceChildren()
+ if(!data)return
+ for(const page of data.sources){
+   const a=link(page,'Page '+page);a.prepend(icon('file'));a.append(icon('external'));$('refs').append(a)
+ }
+ if(!data.sources.length){
+   const hint=el('p','No supporting passage was found. Try a specific component, alert or operating condition.')
+   hint.className='muted';$('refs').append(hint)
+ }
+ const trace=data.trace
+ $('quotes').append(el('p',Object.keys(trace.chunks).length+' ChromaDB chunks retrieved'+(trace.model?' · '+trace.model+' · '+trace.tokens+' tokens':'')))
+ for(const item of data.evidence){
+   const quote=el('blockquote','')
+   quote.append(el('small',item.chunk+' · '+item.title),el('div',item.text))
+   $('quotes').append(quote)
+ }
+}
+function reveal(){
+ const rect=$('result').getBoundingClientRect()
+ if(rect.top<0||rect.top+250>innerHeight)$('result').scrollIntoView({block:'start'})
+}
+function lock(state){
+ busy=state
+ for(const e of document.querySelectorAll('#submit,#clear,#history,#list button,#engine'))e.disabled=state
+ $('q').readOnly=state
+}
+$('q').oninput=resize
+$('q').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('search').requestSubmit()}
+}
+$('engine').onchange=privacy
+$('clear').onclick=()=>{$('result').hidden=true;$('q').value='';resize();$('q').focus()}
+$('copy').onclick=async()=>{
+ const status=$('copy').querySelector('span')
+ try{await navigator.clipboard.writeText(current.answer+'\n\nX9 manual · p. '+current.sources.join(', '));status.textContent='Copied'}
+ catch{status.textContent='Copy failed'}
+ clearTimeout(copyTimer);copyTimer=setTimeout(()=>status.textContent='Copy',1800)
+}
+$('search').onsubmit=async e=>{
+ e.preventDefault()
+ const question=$('q').value.trim()
+ if(!question||busy||!info)return
+ lock(true);show(question);reveal()
  try{
- const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:$('q').value,local:$('local').checked})})
- if(r.status===503){$('heading').textContent='Gemini unavailable';$('output').textContent='Check the API key, quota and connection. No local answer was substituted.';return}
- if(!r.ok)throw Error()
- const data=await r.json()
- $('heading').textContent='Answer · '+data.engine;$('output').textContent=data.answer
- for(const page of data.sources)$('refs').append(link(page,'Page '+page+' ↗'))
- $('details').hidden=false
- $('quotes').append(el('p',Object.keys(data.trace.chunks).length+' ChromaDB chunks retrieved'+(data.trace.model?' · '+data.trace.model+' · '+data.trace.tokens+' tokens':'')))
- for(const item of data.evidence){const quote=el('blockquote','');quote.append(el('small',item.chunk+' · '+item.title),el('div',item.text));$('quotes').append(quote)}
- }catch{$('heading').textContent='Connection error';$('output').textContent='Check that the local server is running and try again.'}
- finally{busy=false;$('submit').disabled=false;$('clear').hidden=false}
+   const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,local:$('engine').value==='local'})})
+   if(!r.ok)throw Error(String(r.status))
+   const data=await r.json()
+   show(question,data)
+   session.unshift({question,data});session.splice(20)
+ }catch(error){
+   $('result').classList.remove('busy')
+   $('heading').textContent=error.message==='503'?'Gemini unavailable':'Connection error'
+   $('output').textContent=error.message==='503'?'Check your API key, quota and connection, or select Local only and ask again.':'Check the local server and try again.'
+ }finally{lock(false)}
 }
+function historyList(){
+ $('recent').replaceChildren();$('erase').hidden=!session.length
+ $('hint').textContent=session.length?'The last 20 answers stay here until you reload this tab.':'Questions you ask in this tab will appear here.'
+ for(const {question,data} of session){
+   const b=el('button',''),label=el('span',question)
+   label.append(el('em',data.engine+' · '+(data.sources.length?'Page '+data.sources.join(', '):'[not found]')))
+   b.className='row';b.append(label,icon('arrow'))
+   b.onclick=()=>{$('drawer').close();$('q').value=question;resize();show(question,data);reveal()}
+   $('recent').append(b)
+ }
+}
+$('history').onclick=()=>{historyList();$('drawer').showModal()}
+$('close').onclick=()=>$('drawer').close()
+$('erase').onclick=()=>{session.length=0;historyList()}
 fetch('/info').then(r=>r.json()).then(data=>{
- info=data;$('stats').textContent='50 pages · '+info.count+' indexed chunks';$('toggle').style.display=info.mode==='off'?'none':'flex'
+ info=data;$('stats').textContent='50 pages · '+info.count+' indexed chunks'
+ if(info.mode==='off'){$('engine').value='local';$('engine').parentElement.querySelector('svg:last-of-type').remove();$('engine').remove(0)}
  for(const [page,title] of [[12,'LED diagnostics'],[29,'Battery & return-to-home'],[44,'Wind limits']]){
- const a=link(page,'');a.className='row';a.append(el('b','p. '+page),el('span',title),el('i','↗'));$('links').append(a)}
- privacy();render()
-}).catch(()=>{$('mode').textContent='Unable to load the manual'})
-</script></html>
+   const a=link(page,'');a.className='row';a.append(el('b','p. '+page),el('span',title),icon('external'));$('links').append(a)
+ }
+ $('examples').onclick=()=>buttons(false);$('assessment').onclick=()=>buttons(true)
+ $('submit').disabled=false;privacy();buttons(false)
+}).catch(()=>{$('mode').textContent='Offline';$('privacy').textContent='Unable to load the manual. Check the server and reload.'})
+</script></body></html>
